@@ -657,53 +657,6 @@
   }
   .btn-apply-single:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(46,139,87,0.45); }
 
-  /* ===== 실시간 카운터 ===== */
-  .count-board {
-    background: #F5FAF7;
-    border: 2px solid #C8E8D5;
-    border-radius: 18px;
-    padding: 20px 22px 14px;
-    margin-bottom: 24px;
-  }
-  .count-board-title {
-    font-size: 13px;
-    font-weight: 800;
-    color: #2E8B57;
-    margin-bottom: 14px;
-    text-align: center;
-    letter-spacing: 0.01em;
-  }
-  .count-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-  .count-card {
-    background: white;
-    border-radius: 14px;
-    padding: 18px 14px 14px;
-    text-align: center;
-    border: 2px solid transparent;
-  }
-  .count-card.count-viet { border-color: #c0b4ff; }
-  .count-card.count-russ { border-color: #ffb3cc; }
-  .count-flag { font-size: 26px; margin-bottom: 6px; }
-  .count-name { font-size: 12px; font-weight: 800; color: #555; margin-bottom: 8px; letter-spacing: -0.01em; }
-  .count-num { font-size: 34px; font-weight: 900; letter-spacing: -0.05em; margin-bottom: 8px; line-height: 1; }
-  .count-viet .count-num { color: #6C5CE7; }
-  .count-russ .count-num { color: #E84393; }
-  .count-cap { font-size: 15px; font-weight: 600; color: #bbb; }
-  .count-bar-wrap { height: 6px; background: rgba(0,0,0,0.07); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
-  .count-bar { height: 100%; border-radius: 3px; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
-  .count-bar-viet { background: linear-gradient(90deg, #6C5CE7, #a29bfe); }
-  .count-bar-russ { background: linear-gradient(90deg, #E84393, #f38ec4); }
-  .count-status { font-size: 11px; font-weight: 700; color: #aaa; }
-  .count-status.ok   { color: #2E7D32; }
-  .count-status.warn { color: #E65100; }
-  .count-status.full { color: #C62828; }
-  .count-footer { font-size: 11px; color: #bbb; text-align: center; font-weight: 500; }
-
   @media (max-width: 640px) {
     .apply-track-grid { grid-template-columns: 1fr; }
     .hiclass-section { padding: 24px 20px; }
@@ -887,28 +840,6 @@
       </div>
     </div>
 
-    <!-- 실시간 신청 현황 -->
-    <div class="count-board">
-      <div class="count-board-title">📊 실시간 신청 현황</div>
-      <div class="count-grid">
-        <div class="count-card count-viet">
-          <div class="count-flag">🇻🇳</div>
-          <div class="count-name">베트남어 트랙</div>
-          <div class="count-num"><span id="viet-count">-</span><span class="count-cap">/30</span></div>
-          <div class="count-bar-wrap"><div class="count-bar count-bar-viet" id="viet-bar" style="width:0%"></div></div>
-          <div class="count-status" id="viet-status">연결 중...</div>
-        </div>
-        <div class="count-card count-russ">
-          <div class="count-flag">🇷🇺</div>
-          <div class="count-name">러시아어 트랙</div>
-          <div class="count-num"><span id="russ-count">-</span><span class="count-cap">/30</span></div>
-          <div class="count-bar-wrap"><div class="count-bar count-bar-russ" id="russ-bar" style="width:0%"></div></div>
-          <div class="count-status" id="russ-status">연결 중...</div>
-        </div>
-      </div>
-      <div class="count-footer" id="count-updated">신청 현황을 불러오는 중...</div>
-    </div>
-
     <!-- 하이클래스 커뮤니티 -->
     <div class="hiclass-section">
       <div class="hiclass-logo">🏫</div>
@@ -976,73 +907,9 @@
    이음말 교실 홍보문 JS
 ============================================= */
 
-/* ── 설정 (여기만 수정하세요) ──────────────────
-   Apps Script 배포 후 SCRIPT_URL에 붙여넣으세요.
-   HICLASS_URL은 하이클래스 링크 확정 후 입력.
-────────────────────────────────────────────── */
+/* ── 설정 (여기만 수정하세요) ── */
 const APPLY_URL   = 'https://gnue4466-lang.github.io/eumma1/';
-const HICLASS_URL = '';
-const SCRIPT_URL  = '';   // ← Google Apps Script 배포 URL (나중에 여기에 입력)
-const VIET_CAP    = 30;
-const RUSS_CAP    = 30;
-const REFRESH_SEC = 30;   // 자동 갱신 주기 (초)
-
-/* ─────────────────────────────────────────── */
-
-/* 실시간 카운터 fetch */
-async function fetchCounts() {
-  const el = {
-    vNum:    document.getElementById('viet-count'),
-    rNum:    document.getElementById('russ-count'),
-    vBar:    document.getElementById('viet-bar'),
-    rBar:    document.getElementById('russ-bar'),
-    vStat:   document.getElementById('viet-status'),
-    rStat:   document.getElementById('russ-status'),
-    updated: document.getElementById('count-updated'),
-  };
-
-  if (!SCRIPT_URL) {
-    if (el.vStat)   { el.vStat.textContent = '준비 중'; el.vStat.className = 'count-status'; }
-    if (el.rStat)   { el.rStat.textContent = '준비 중'; el.rStat.className = 'count-status'; }
-    if (el.updated) el.updated.textContent = '신청 집계 시스템 준비 중입니다';
-    return;
-  }
-
-  try {
-    const res  = await fetch(SCRIPT_URL);
-    const data = await res.json();
-    const viet = Number(data.viet) || 0;
-    const russ = Number(data.russ) || 0;
-
-    const update = (count, cap, barEl, numEl, statEl) => {
-      const pct    = Math.min(100, Math.round(count / cap * 100));
-      const remain = cap - count;
-      if (numEl) numEl.textContent = count;
-      if (barEl) barEl.style.width = pct + '%';
-      if (statEl) {
-        if (remain <= 0) {
-          statEl.textContent = '🔴 마감되었습니다';
-          statEl.className = 'count-status full';
-        } else if (remain <= Math.ceil(cap * 0.2)) {
-          statEl.textContent = `🟡 ${remain}자리 남았어요!`;
-          statEl.className = 'count-status warn';
-        } else {
-          statEl.textContent = `🟢 ${remain}자리 남음`;
-          statEl.className = 'count-status ok';
-        }
-      }
-    };
-
-    update(viet, VIET_CAP, el.vBar, el.vNum, el.vStat);
-    update(russ, RUSS_CAP, el.rBar, el.rNum, el.rStat);
-
-    const t = new Date();
-    const hms = `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}:${String(t.getSeconds()).padStart(2,'0')}`;
-    if (el.updated) el.updated.textContent = `마지막 업데이트: ${hms} (${REFRESH_SEC}초마다 자동 갱신)`;
-  } catch(e) {
-    if (el.updated) el.updated.textContent = '현황을 불러오지 못했습니다. 잠시 후 다시 시도합니다.';
-  }
-}
+const HICLASS_URL = 'https://www.hiclass.net/mobile/invite/clazzInviteCard?classId=019dfb4c-1cd6-4a1e-b9d1-4add4090a0a6&inviteCode=41182884';   // 하이클래스 링크
 
 /* 하이클래스 */
 function initLinks() {
@@ -1085,8 +952,6 @@ if (downloadBtn) {
 
 document.addEventListener('DOMContentLoaded', () => {
   initLinks();
-  fetchCounts();
-  setInterval(fetchCounts, REFRESH_SEC * 1000);
 });
 </script>
 
